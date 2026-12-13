@@ -1,0 +1,886 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WebAmp</title>
+
+<style>
+:root {
+  --page: #e4e2d0;
+  --ink: #2a2a28;
+  --sub: #6b6a64;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #16171a;
+    --ink: #d8d8d2;
+    --sub: #8a8a84;
+  }
+}
+
+:root[data-theme="dark"] {
+  --page: #16171a;
+  --ink: #d8d8d2;
+  --sub: #8a8a84;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Trebuchet MS", Verdana, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+#wrap {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.win {
+  background: linear-gradient(#4a4d5c, #2c2e3a);
+  border: 2px solid;
+  border-color: #7a7e92 #151610 #151610 #7a7e92;
+  padding: 0 0 6px;
+  color: #c9ccd8;
+  user-select: none;
+}
+
+.tb {
+  height: 16px;
+  background: linear-gradient(90deg, #1b2a5e, #3a56b8 50%, #1b2a5e);
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  text-align: center;
+  color: #e8ecff;
+  line-height: 16px;
+}
+
+.row {
+  display: flex;
+  gap: 6px;
+  padding: 0 6px;
+}
+
+.lcd {
+  background: #000;
+  border: 2px solid;
+  border-color: #151610 #7a7e92 #7a7e92 #151610;
+  font-family: "Courier New", monospace;
+  color: #2cff5a;
+}
+
+#time {
+  width: 100px;
+  height: 50px;
+  font-size: 26px;
+  line-height: 46px;
+  text-align: center;
+  letter-spacing: 1px;
+  cursor: pointer;
+  flex: none;
+}
+
+#viz {
+  flex: 1;
+  height: 50px;
+  min-width: 0;
+  display: block;
+  width: 100%;
+}
+
+#marq {
+  margin: 6px 6px 0;
+  height: 20px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 18px;
+  padding: 0 4px;
+}
+
+#marq span {
+  display: inline-block;
+  padding-left: 100%;
+  animation: sc 14s linear infinite;
+}
+
+@keyframes sc {
+  to { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #marq span {
+    animation: none;
+    padding-left: 0;
+  }
+}
+
+.info {
+  margin: 4px 6px 0;
+  font-size: 10px;
+  display: flex;
+  gap: 10px;
+  color: #2cff5a;
+  font-family: "Courier New", monospace;
+  background: #000;
+  border: 2px solid;
+  border-color: #15161c #7a7e92 #7a7e92 #15161c;
+  padding: 3px;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 12px;
+  margin: 0;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  background: #0a0b10;
+  border: 1px solid #6a6082;
+}
+
+input[type="range"]::-moz-range-track {
+  height: 8px;
+  background: #0a0b10;
+  border: 1px solid #6a6082;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 12px;
+  margin-top: -3px;
+  background: linear-gradient(#d9dbe6, #8a8ea4);
+  border: 1px solid #151610;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 10px;
+  border-radius: 0;
+  background: linear-gradient(#d9dbe6, #8a8ea4);
+  border: 1px solid #151610;
+}
+
+input[type="range"]:focus-visible,
+button:focus-visible {
+  outline: 2px solid #2cff5a;
+  outline-offset: 1px;
+}
+
+#seek {
+  width: calc(100% - 12px);
+  margin: 8px 6px 0;
+  display: block;
+}
+
+.ctl {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px;
+  margin-top: 8px;
+}
+
+button {
+  font: inherit;
+  background: linear-gradient(#aeb2c6, #6a6e82);
+  color: #10111a;
+  border: 2px solid;
+  border-color: #e0e2ee #3a3c4c #3a3c4c #e0e2ee;
+  height: 22px;
+  min-width: 30px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+button:active {
+  border-color: #3a3c4c #e0e2ee #e0e2ee #3a3c4c;
+}
+
+button.on {
+  background: linear-gradient(#52ff7e, #1c9c3c);
+}
+
+#vol {
+  width: 70px;
+  margin-left: auto;
+}
+
+.sp { width: 6px; }
+
+#eq { display: none; }
+#eq.show { display: block; }
+
+.bands {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 10px;
+  height: 90px;
+}
+
+.band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 9px;
+  gap: 4px;
+}
+
+.band input {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 12px;
+  height: 70px;
+  -webkit-appearance: slider-vertical;
+  appearance: auto;
+}
+
+#pl { display: block; }
+
+.list {
+  background: #000;
+  margin: 0 6px;
+  border: 2px solid;
+  border-color: #151610 #7a7e92 #7a7e92 #151610;
+  height: 200px;
+  overflow-y: auto;
+}
+
+.it {
+  display: flex;
+  padding: 2px 6px;
+  font-size: 12px;
+  color: #2cff5a;
+  cursor: pointer;
+  gap: 8px;
+  font-family: Verdana, sans-serif;
+}
+
+.it.cur {
+  color: #fff;
+  background: #0a2a8a;
+}
+
+.it .n {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.it:hover { background: #12183a; }
+
+.empty {
+  color: #6b9a77;
+  font-size: 12px;
+  padding: 14px;
+  line-height: 1.5;
+}
+
+.hint {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--sub);
+  max-width: 380px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+#drop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10,42,138,.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 22px;
+  z-index: 9;
+}
+
+#drop.active { display: flex; }
+</style>
+</head>
+
+<body>
+
+<div id="wrap">
+
+  <div class="win" id="main">
+    <div class="tb">WEBAMP</div>
+
+    <div class="row">
+      <div class="lcd" id="time">00:00</div>
+      <div class="lcd" style="flex:1;min-width:0">
+        <canvas id="viz" width="190" height="46"></canvas>
+      </div>
+    </div>
+
+    <div class="lcd" id="marq">
+      <span id="title">Tambahkan lagu untuk mulai</span>
+    </div>
+
+    <div class="info">
+      <span id="fmt">---</span>
+      <span id="st">STOP</span>
+      <span id="ont">0 lagu</span>
+    </div>
+
+    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posisi lagu">
+
+    <div class="ctl">
+      <button id="prev" title="Sebelumnya">|◀</button>
+      <button id="play" title="Putar">▶</button>
+      <button id="pause" title="Jeda">Ⅱ</button>
+      <button id="stop" title="Berhenti">■</button>
+      <button id="next" title="Berikutnya">▶|</button>
+      <button id="add" title="Tambah file">+</button>
+      <span class="sp"></span>
+      <button id="shuf" title="Acak">SH</button>
+      <button id="rep" title="Ulang">RP</button>
+      <input type="range" id="vol" min="0" max="100" value="75" aria-label="Volume">
+    </div>
+
+    <div class="ctl" style="margin-top:6px">
+      <button id="eqb" class="on">EQ</button>
+      <button id="plb" class="on">PL</button>
+      <span style="font-size:10px;margin-left:auto">Spasi: putar/jeda | ← →: maju/mundur</span>
+    </div>
+  </div>
+
+  <div class="win" id="eq">
+    <div class="tb">EQUALIZER</div>
+    <div class="row" style="margin-bottom:6px">
+      <button id="eqon" class="on">ON</button>
+      <button id="eqreset">RESET</button>
+    </div>
+    <div class="bands" id="bands"></div>
+  </div>
+
+  <div class="win" id="pl">
+    <div class="tb">PLAYLIST</div>
+    <div class="list" id="list"></div>
+    <div class="row" style="margin-top:6px">
+      <button id="add2">+ TAMBAH</button>
+      <button id="rm">- HAPUS</button>
+      <button id="clr">BERSIHKAN</button>
+    </div>
+  </div>
+
+</div>
+
+<p class="hint">
+  Pilih atau seret file MP3, OGG, WAV, atau FLAC ke halaman ini.
+  File tetap di perangkat Anda dan tidak diunggah.
+</p>
+
+<div id="drop">Lepas file musik di sini</div>
+<input type="file" id="file" accept="audio/*" multiple hidden>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const audio = new Audio();
+audio.preload = "metadata";
+
+let list = [];
+let cur = -1;
+let sel = -1;
+let shuffle = false;
+let repeat = false;
+let ctx = null;
+let analyser = null;
+let filters = [];
+let eqOn = true;
+let peaks = new Array(19).fill(0);
+let seeking = false;
+let remain = false;
+
+const FREQS = [60,170,310,600,1000,3000,6000,12000,14000,16000];
+const LBL = ["60","170","310","600","1K","3K","6K","12K","14K","16K"];
+
+// Equalizer UI
+const bands = $("bands");
+
+FREQS.forEach((f,i) => {
+  const d = document.createElement("div");
+  d.className = "band";
+
+  d.innerHTML =
+    '<input type="range" min="-12" max="12" step="0.5" value="0" aria-label="EQ '+LBL[i]+' Hz">' +
+    '<span>'+LBL[i]+'</span>';
+
+  d.firstChild.addEventListener("input", applyEq);
+  bands.appendChild(d);
+});
+
+function applyEq() {
+  if (!filters.length) return;
+
+  [...bands.querySelectorAll("input")].forEach((el,i) => {
+    filters[i].gain.value = eqOn ? +el.value : 0;
+  });
+}
+
+$("eqon").onclick = e => {
+  eqOn = !eqOn;
+  e.target.classList.toggle("on",eqOn);
+  applyEq();
+};
+
+$("eqreset").onclick = () => {
+  bands.querySelectorAll("input").forEach(el => el.value = 0);
+  applyEq();
+};
+
+// Web Audio graph
+function initAudio() {
+  if (ctx) return;
+
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+  const src = ctx.createMediaElementSource(audio);
+  let node = src;
+
+  FREQS.forEach(f => {
+    const b = ctx.createBiquadFilter();
+    b.type = "peaking";
+    b.frequency.value = f;
+    b.Q.value = 1.2;
+    b.gain.value = 0;
+
+    node.connect(b);
+    node = b;
+    filters.push(b);
+  });
+
+  analyser = ctx.createAnalyser();
+  analyser.fftSize = 128;
+  analyser.smoothingTimeConstant = 0.8;
+
+  node.connect(analyser);
+  analyser.connect(ctx.destination);
+}
+
+function fmt(s) {
+  if (!isFinite(s)) return "00:00";
+
+  const m = Math.floor(s/60);
+  const sec = Math.floor(s%60);
+
+  return String(m).padStart(2,"0") + ":" +
+         String(sec).padStart(2,"0");
+}
+
+function render() {
+  $("ont").textContent = list.length + " lagu";
+
+  $("list").innerHTML = "";
+
+  if (!list.length) {
+    $("list").innerHTML =
+      '<div class="empty">Playlist kosong.<br>Tekan + TAMBAH untuk memilih musik.</div>';
+    return;
+  }
+
+  list.forEach((t,i) => {
+    const item = document.createElement("div");
+    item.className = "it" + (i === cur ? " cur" : "");
+
+    const number = document.createElement("span");
+    number.textContent = String(i+1).padStart(2,"0");
+
+    const name = document.createElement("span");
+    name.className = "n";
+    name.textContent = t.name;
+
+    const duration = document.createElement("span");
+    duration.textContent = t.duration || "--:--";
+
+    item.append(number,name,duration);
+
+    item.onclick = () => {
+      sel = i;
+      playIdx(i);
+    };
+
+    $("list").appendChild(item);
+  });
+}
+
+function addFiles(files) {
+  [...files].forEach(file => {
+    if (!file.type.startsWith("audio/")) return;
+
+    list.push({
+      name: file.name,
+      url: URL.createObjectURL(file),
+      duration: "--:--"
+    });
+  });
+
+  list.forEach((item,i) => {
+    if (item.duration !== "--:--") return;
+
+    const temp = new Audio();
+
+    temp.preload = "metadata";
+    temp.src = item.url;
+
+    temp.onloadedmetadata = () => {
+      item.duration = fmt(temp.duration);
+      render();
+    };
+  });
+
+  render();
+
+  if (cur < 0 && list.length) {
+    sel = 0;
+    $("title").textContent = list[0].name;
+  }
+}
+
+function playIdx(i) {
+  if (i < 0 || i >= list.length) return;
+
+  cur = i;
+  sel = i;
+
+  initAudio();
+
+  if (ctx.state === "suspended") ctx.resume();
+
+  audio.src = list[i].url;
+  audio.load();
+
+  audio.play().catch(() => {
+    $("st").textContent = "ERROR";
+  });
+
+  $("title").textContent = list[i].name;
+  $("fmt").textContent = "AUDIO";
+  $("st").textContent = "PLAY";
+
+  render();
+  applyEq();
+}
+
+function nextIdx(dir) {
+  if (!list.length) return -1;
+
+  if (shuffle && dir > 0 && list.length > 1) {
+    let n;
+
+    do {
+      n = Math.floor(Math.random()*list.length);
+    } while (n === cur);
+
+    return n;
+  }
+
+  const next = cur + dir;
+
+  if (next >= 0 && next < list.length) return next;
+
+  if (repeat) return dir > 0 ? 0 : list.length-1;
+
+  return -1;
+}
+
+$("play").onclick = () => {
+  if (cur < 0) {
+    const i = sel >= 0 ? sel : 0;
+    playIdx(i);
+  } else {
+    initAudio();
+    if (ctx.state === "suspended") ctx.resume();
+    audio.play();
+  }
+};
+
+$("pause").onclick = () => {
+  audio.pause();
+};
+
+$("stop").onclick = () => {
+  audio.pause();
+  audio.currentTime = 0;
+  $("st").textContent = "STOP";
+};
+
+$("next").onclick = () => {
+  const n = nextIdx(1);
+  if (n >= 0) playIdx(n);
+};
+
+$("prev").onclick = () => {
+  if (audio.currentTime > 3) {
+    audio.currentTime = 0;
+  } else {
+    const n = nextIdx(-1);
+    if (n >= 0) playIdx(n);
+  }
+};
+
+$("add").onclick = () => $("file").click();
+$("add2").onclick = () => $("file").click();
+
+$("file").onchange = e => {
+  addFiles(e.target.files);
+  e.target.value = "";
+};
+
+$("shuf").onclick = e => {
+  shuffle = !shuffle;
+  e.target.classList.toggle("on",shuffle);
+};
+
+$("rep").onclick = e => {
+  repeat = !repeat;
+  e.target.classList.toggle("on",repeat);
+};
+
+$("eqb").onclick = e => {
+  const el = $("eq");
+  const show = el.style.display !== "block";
+
+  el.style.display = show ? "block" : "none";
+  e.target.classList.toggle("on",show);
+};
+
+$("plb").onclick = e => {
+  const el = $("pl");
+  const show = el.style.display !== "none";
+
+  el.style.display = show ? "none" : "block";
+  e.target.classList.toggle("on",!show);
+};
+
+$("rm").onclick = () => {
+  if (sel < 0 || sel >= list.length) return;
+
+  URL.revokeObjectURL(list[sel].url);
+  list.splice(sel,1);
+
+  if (cur === sel) {
+    audio.pause();
+    audio.removeAttribute("src");
+    cur = -1;
+    $("title").textContent = "Tambahkan lagu untuk mulai";
+    $("st").textContent = "STOP";
+    $("time").textContent = "00:00";
+  } else if (cur > sel) {
+    cur--;
+  }
+
+  sel = Math.min(sel,list.length-1);
+  render();
+};
+
+$("clr").onclick = () => {
+  list.forEach(t => URL.revokeObjectURL(t.url));
+
+  list = [];
+  cur = -1;
+  sel = -1;
+
+  audio.pause();
+  audio.removeAttribute("src");
+
+  $("title").textContent = "Tambahkan lagu untuk mulai";
+  $("st").textContent = "STOP";
+  $("time").textContent = "00:00";
+  $("seek").value = 0;
+
+  render();
+};
+
+$("vol").oninput = e => {
+  audio.volume = e.target.value/100;
+};
+
+audio.volume = 0.75;
+
+$("seek").oninput = () => {
+  seeking = true;
+
+  if (audio.duration) {
+    audio.currentTime = $("seek").value/1000*audio.duration;
+  }
+};
+
+$("seek").onchange = () => {
+  seeking = false;
+};
+
+$("time").onclick = () => {
+  remain = !remain;
+};
+
+audio.onended = () => {
+  if (repeat) {
+    audio.currentTime = 0;
+    audio.play();
+  } else {
+    const n = nextIdx(1);
+
+    if (n >= 0) {
+      playIdx(n);
+    } else {
+      $("st").textContent = "STOP";
+    }
+  }
+};
+
+audio.onplay = () => {
+  $("st").textContent = "PLAY";
+};
+
+audio.onpause = () => {
+  $("st").textContent =
+    audio.currentTime === 0 ? "STOP" : "PAUSE";
+};
+
+audio.ontimeupdate = () => {
+  const d = audio.duration;
+  const c = audio.currentTime;
+
+  $("time").textContent =
+    (remain && isFinite(d) ? "-" : "") +
+    fmt(remain && isFinite(d) ? d-c : c);
+
+  if (isFinite(d) && d > 0 && !seeking) {
+    $("seek").value = c/d*1000;
+  }
+};
+
+audio.onerror = () => {
+  if (cur >= 0) {
+    $("title").textContent = "Gagal memutar file ini.";
+    $("st").textContent = "ERROR";
+  }
+};
+
+// Visualizer
+const cv = $("viz");
+const g = cv.getContext("2d");
+
+function draw() {
+  requestAnimationFrame(draw);
+
+  const w = cv.width;
+  const h = cv.height;
+
+  g.clearRect(0,0,w,h);
+
+  const bars = 19;
+  const bw = Math.floor(w/bars);
+
+  let data = new Uint8Array(64);
+
+  if (analyser && !audio.paused) {
+    data = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(data);
+  }
+
+  for (let i=0;i<bars;i++) {
+    const value = audio.paused ? 0 : data[i] || 0;
+    const target = value/255*h;
+
+    peaks[i] = Math.max(target,peaks[i]-1);
+
+    const height = Math.max(1,target);
+
+    g.fillStyle = "#2cff5a";
+    g.fillRect(i*bw+1,h-height,bw-2,height);
+
+    g.fillStyle = "#ffffff";
+    if (peaks[i] > 2) {
+      g.fillRect(i*bw+1,h-peaks[i],bw-2,2);
+    }
+  }
+}
+
+draw();
+
+// Keyboard shortcuts
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+
+  if (e.code === "Space") {
+    e.preventDefault();
+
+    if (audio.paused) {
+      $("play").click();
+    } else {
+      $("pause").click();
+    }
+  }
+
+  if (e.key === "ArrowRight") {
+    audio.currentTime = Math.min(
+      audio.duration || 0,
+      audio.currentTime+5
+    );
+  }
+
+  if (e.key === "ArrowLeft") {
+    audio.currentTime = Math.max(0,audio.currentTime-5);
+  }
+});
+
+// Drag and drop
+const drop = $("drop");
+
+document.addEventListener("dragover",e => {
+  e.preventDefault();
+  drop.classList.add("active");
+});
+
+drop.addEventListener("dragleave",e => {
+  if (e.target === drop) drop.classList.remove("active");
+});
+
+drop.addEventListener("drop",e => {
+  e.preventDefault();
+  drop.classList.remove("active");
+  addFiles(e.dataTransfer.files);
+});
+
+document.addEventListener("drop",e => {
+  e.preventDefault();
+  drop.classList.remove("active");
+});
+
+render();
+</script>
+
+</body>
+</html>

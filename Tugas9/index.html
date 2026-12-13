@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teka-Teki Silang 25x25</title>
+<style>
+:root{--bg:#f6f4ef;--fg:#1d1d1b;--mut:#6b6a64;--cell:#fff;--blk:#2b2a28;--ln:#d8d3c8;--hl:#fff1b8;--sel:#ffd24d;--bad:#e5484d;--ok:#1a7f4b;--btn:#1d1d1b;--btnt:#fff;--card:#fffdfa;--shadow:0 14px 40px rgba(48,42,29,.07);--s:30px;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1a18;--fg:#efece4;--mut:#a09d93;--cell:#2a2927;--blk:#0e0e0d;--ln:#4a4843;--hl:#4a4020;--sel:#b8891a;--bad:#ff7b80;--ok:#5fd394;--btn:#efece4;--btnt:#1b1a18;--card:#242320;--shadow:0 14px 40px rgba(0,0,0,.2)}}
+:root[data-theme="dark"]{--bg:#1b1a18;--fg:#efece4;--mut:#a09d93;--cell:#2a2927;--blk:#0e0e0d;--ln:#4a4843;--hl:#4a4020;--sel:#b8891a;--bad:#ff7b80;--ok:#5fd394;--btn:#efece4;--btnt:#1b1a18;--card:#242320;--shadow:0 14px 40px rgba(0,0,0,.2)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:clamp(18px,4vw,48px) 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.app{width:min(1120px,100%);margin:0 auto}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:0 auto 22px;padding:0 4px}
+.eyebrow{margin:0 0 8px;color:var(--mut);font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.08;letter-spacing:-.045em;margin:0}
+.subtitle{margin:9px 0 0;color:var(--mut);font-size:.96rem}
+#st{flex:0 0 auto;max-width:260px;padding:9px 13px;border:1px solid var(--ln);border-radius:999px;background:var(--card);color:var(--mut);font-size:.82rem;font-weight:650;text-align:center}
+.game-card{padding:clamp(14px,2.7vw,26px);border:1px solid var(--ln);border-radius:22px;background:var(--card);box-shadow:var(--shadow)}
+#bar{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:16px}
+button{min-height:42px;padding:9px 15px;border:1px solid var(--ln);border-radius:12px;background:transparent;color:var(--fg);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;transition:transform .16s ease,background .16s ease,border-color .16s ease}
+button:hover{transform:translateY(-1px);border-color:var(--fg);background:var(--hl)}
+button:focus-visible,li:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+#nb{border-color:var(--btn);background:var(--btn);color:var(--btnt)}
+#nb:hover{opacity:.86;background:var(--btn)}
+#cur{display:flex;align-items:center;min-height:48px;margin-bottom:16px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--sel) 55%,var(--ln));border-radius:12px;background:var(--hl);font-size:.9rem;font-weight:600}
+#gw{overflow:auto;max-width:100%;max-height:75vh;border:1px solid var(--ln);border-radius:14px;background:var(--blk);overscroll-behavior:contain}
+#g{display:grid;width:max-content;padding:5px}
+.c{width:var(--s);height:var(--s);position:relative;box-sizing:border-box}
+.f{background:var(--cell);border:1px solid var(--ln);cursor:pointer}
+.f i{position:absolute;top:1px;left:3px;font-size:9px;font-style:normal;color:var(--mut)}
+.f b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700}
+.f.h{background:var(--hl)}.f.s{background:var(--sel)}.f.x b{color:var(--bad)}
+.clues{margin-top:30px}
+.section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 4px 12px}
+.section-heading h2{margin:0;font-size:1.2rem;letter-spacing:-.02em}
+.section-heading span{color:var(--mut);font-size:.8rem}
+.cl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cl>div{min-width:0;padding:17px;border:1px solid var(--ln);border-radius:16px;background:var(--card)}
+.cl h2{display:flex;align-items:center;gap:8px;margin:0 0 11px;font-size:.95rem}
+.cl h2:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sel)}
+ol{display:grid;gap:3px;margin:0;padding:0;list-style:none;font-size:.87rem}
+li{padding:7px 8px;border-radius:8px;cursor:pointer;line-height:1.4;transition:background .15s ease}
+li:hover{background:var(--hl)}
+li b{display:inline-block;min-width:1.8em;color:var(--mut)}
+li.on{background:var(--hl)}li.d{color:var(--ok)}
+#k{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0}
+@media(max-width:680px){:root{--s:27px}.hero{align-items:flex-start;flex-direction:column;gap:14px;margin-bottom:17px}#st{max-width:none} .game-card{border-radius:17px}#bar{gap:7px}button{padding:8px 11px;font-size:.8rem}.cl{grid-template-columns:1fr;gap:10px}.cl>div{padding:15px}.section-heading{margin-top:24px}}
+@media(max-width:380px){:root{--s:24px}body{padding-left:10px;padding-right:10px}}
+</style></head><body>
+<main class="app">
+<header class="hero">
+<div><p class="eyebrow">Ruang santai · asah kata</p><h1>Teka-Teki Silang<br>25×25</h1><p class="subtitle">Isi kotak, pecahkan petunjuk, dan uji wawasanmu.</p></div>
+<div id="st" aria-live="polite"></div>
+</header>
+<section class="game-card" aria-label="Permainan teka-teki silang">
+<div id="bar"><button id="nb">Game Baru</button><button id="cb">Periksa</button><button id="hb">Bantu 1 Huruf</button><button id="rb">Tampilkan Jawaban</button></div>
+<div id="cur" aria-live="polite">Ketuk kotak untuk mulai.</div>
+<div id="gw"><div id="g"></div></div>
+</section>
+<section class="clues" aria-label="Daftar petunjuk">
+<div class="section-heading"><h2>Petunjuk</h2><span>Pilih petunjuk untuk langsung mengisi</span></div>
+<div class="cl"><div><h2>Mendatar</h2><ol id="ac"></ol></div><div><h2>Menurun</h2><ol id="dn"></ol></div></div>
+</section>
+<input id="k" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
+</main>
+<script>
+const B=`BUKU|Lembaran kertas berjilid untuk dibaca
+KUCING|Hewan peliharaan yang mengeong
+GARUDA|Lambang negara Indonesia
+MERAH|Warna bagian atas bendera
+PUTIH|Warna bagian bawah bendera
+JAKARTA|Kota tempat Monas berdiri
+MONAS|Tugu kebanggaan ibu kota
+BATIK|Kain bermotif warisan budaya
+INDONESIA|Negara kepulauan terbesar di dunia
+PANCASILA|Dasar negara Republik Indonesia
+KOMPUTER|Alat elektronik pengolah data
+INTERNET|Jaringan komunikasi global
+PROGRAM|Kumpulan instruksi untuk komputer
+KEYBOARD|Papan tombol ketik
+MONITOR|Layar tampilan komputer
+MOUSE|Perangkat penunjuk kursor
+KAMERA|Alat perekam gambar
+TELEPON|Alat komunikasi suara jarak jauh
+RADIO|Alat penerima siaran audio
+TELEVISI|Media penyiaran audio visual
+SEKOLAH|Tempat menuntut ilmu
+GURU|Pendidik di sekolah
+MURID|Peserta didik di kelas
+KELAS|Ruang belajar siswa
+PENSIL|Alat tulis berinti karbon
+PENGGARIS|Alat pengukur panjang
+KERTAS|Media tipis untuk menulis
+SEPATU|Alas kaki pelindung kaki
+CELANA|Pakaian penutup tubuh bagian bawah
+KEMEJA|Pakaian berlengan dan berkerah
+JAKET|Baju hangat pelindung dingin
+TOPI|Penutup kepala dari terik
+RUMAH|Tempat tinggal keluarga
+KAMAR|Ruangan tertutup dalam rumah
+DAPUR|Tempat memasak makanan
+PIRING|Wadah ceper tempat makanan
+SENDOK|Alat makan berbentuk cekung
+GARPU|Alat makan bergigi tajam
+GELAS|Wadah minum dari kaca
+MINUMAN|Cairan pelepas dahaga
+MAKANAN|Asupan pengisi energi tubuh
+NASI|Beras yang telah dimasak
+ROTI|Makanan olahan tepung gandum
+IKAN|Hewan air bernapas dengan insang
+AYAM|Unggas penghasil telur dan daging
+SAPI|Hewan ternak penghasil susu
+KAMBING|Hewan mamalia pemakan rumput
+BURUNG|Hewan bersayap yang dapat terbang
+POHON|Tumbuhan berkayu tegak
+DAUN|Bagian tumbuhan berwarna hijau
+BUNGA|Bagian tanaman yang indah dan mekar
+MATAHARI|Pusat tata surya kita
+BULAN|Satelit alami bumi
+BINTANG|Benda langit pemancar cahaya sendiri
+LANGIT|Ruang luas di atas bumi
+AWAN|Kumpulan uap air di angkasa
+HUJAN|Titik air yang jatuh dari awan
+ANGIN|Udara yang bergerak
+SUNGAI|Aliran air alami menuju laut
+DANAU|Genangan air luas dikelilingi daratan
+LAUT|Kumpulan air asin yang luas
+GUNUNG|Bagian bumi yang menjulang tinggi
+LEMBAH|Dataran rendah di antara bukit
+HUTAN|Kawasan pohon lebat tempat satwa
+SAWAH|Tanah berair tempat menanam padi
+KERETA|Kendaraan darat di atas rel
+MOBIL|Kendaraan roda empat bermesin
+MOTOR|Kendaraan bermotor roda dua
+SEPEDA|Kendaraan kayuh roda dua
+PESAWAT|Kendaraan transportasi udara
+KAPAL|Kendaraan pengangkut di atas air
+JALAN|Lintasan lalu lintas darat
+PASAR|Tempat bertemunya penjual dan pembeli
+TOKO|Tempat menjual aneka barang
+UANG|Alat tukar pembayaran yang sah
+BANK|Lembaga keuangan penyimpanan dana
+DOKTER|Ahli medis penyembuh penyakit
+PERAWAT|Tenaga medis pembantu dokter
+PASIEN|Orang yang sedang dirawat medis
+OBAT|Bahan penyembuh sakit
+RUMAHSAKIT|Gedung layanan kesehatan masyarakat
+APOTEK|Tempat menjual obat resep dokter
+POLISI|Aparat penjaga keamanan publik
+TENTARA|Prajurit pertahanan kedaulatan negara
+HAKIM|Pejabat pemutus perkara di pengadilan
+JAKSA|Penuntut umum dalam persidangan
+PILOT|Pengemudi pesawat terbang
+MASINIS|Pengemudi lokomotif kereta api
+NAKHODA|Pemimpin kapal laut
+SOPIR|Pengemudi mobil angkutan
+PETANI|Pekerja pengolah lahan sawah
+NELAYAN|Pencari ikan di lautan
+KOKI|Ahli memasak di restoran
+PELUKIS|Seniman pembuat karya kanvas
+PENYANYI|Seniman pengolah vokal nada
+MUSIK|Kombinasi nada dan ritme merdu
+GITAR|Alat musik dawai petik
+PIANO|Alat musik tuts tutupan senar
+DRUM|Alat musik tabuh penentu tempo
+BIOLA|Alat musik gesek bertali empat
+SERULING|Alat musik tiup dari bambu
+GAMELAN|Ansambel musik tradisional Jawa
+ANGKLUNG|Alat musik bambu goyang khas Sunda
+TARI|Gerakan tubuh berirama estetis
+WAYANG|Seni pertunjukan boneka bayangan
+CANDI|Bangunan bersejarah peninggalan purba
+BOROBUDUR|Candi Buddha termegah di Magelang
+PRAMBANAN|Candi Hindu terindah di Yogyakarta
+SABANG|Titik barat ujung nusantara
+MERAUKE|Kota di ujung paling timur negeri
+KENCANA|Emas murni perhiasan mulia
+PERMATA|Batu mulia berkilau indah
+BERLIAN|Mineral terkeras permata mahal
+MUTIARA|Butiran indah dari tiram mutiara
+PELANGI|Lengkungan warna indah usai hujan
+PURNAMA|Fase bulan bulat sempurna
+SENJA|Waktu peralihan sore menuju malam
+FAJAR|Cahaya pagi menjelang terbit surya
+EMBUN|Tetes air di dedaunan pagi
+SALJU|Kristal es dingin dari langit
+GURUN|Hamparan pasir luas dan kering
+PULAU|Daratan yang dikelilingi perairan
+SELAT|Laut sempit di antara dua pulau
+TELUK|Lautan yang menjorok ke daratan
+TANJUNG|Daratan menjorok ke lautan luas
+SAMUDRA|Lautan teramat luas di planet bumi
+BENUA|Daratan teramat luas di permukaan bumi
+HADIAH|Pemberian untuk pemenang
+PERMEN|Makanan manis berukuran kecil
+COKLAT|Makanan manis dari kakao
+KAKAO|Biji bahan coklat
+JAM|Penunjuk waktu
+WAKTU|Detik, menit, dan jam
+TAHUN|Dua belas bulan
+PETA|Gambar denah wilayah
+KOMPAS|Penunjuk arah utara
+UTARA|Arah atas pada peta
+SELATAN|Arah berlawanan dengan utara
+TIMUR|Arah matahari terbit
+BARAT|Arah matahari terbenam`.split("\n").map(l=>l.split("|"));
+const N=25,$=id=>document.getElementById(id);
+let W,L,U,E,Nb,act,dir=0,cur={r:0,c:0},chk=false,lis=[];
+const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function can(g,w,r,c,d){const dr=d,dc=1-d,n=w.length,er=r+dr*n,ec=c+dc*n;
+if(r<0||c<0||er>N||ec>N)return 0;
+const e=(a,b)=>a>=0&&b>=0&&a<N&&b<N&&!g[a][b];
+if(!e(r-dr,c-dc)||!e(er,ec))return 0;let x=0;
+for(let i=0;i<n;i++){const a=r+dr*i,b=c+dc*i,k=g[a][b];
+if(k){if(k.ch!==w[i]||(d?k.v:k.h))return 0;x++}
+else if(!e(a+dc,b+dr)||!e(a-dc,b-dr))return 0}
+return x}
+function put(g,w,r,c,d){for(let i=0;i<w.length;i++){const a=r+d*i,b=c+(1-d)*i;const k=g[a][b]||(g[a][b]={ch:w[i]});if(d)k.v=1;else k.h=1}}
+function gen(){let best=null;
+for(let t=0;t<25;t++){const g=Array.from({length:N},()=>Array(N).fill(null)),ws=[];
+const pool=sh(B.slice()),f=pool.find(p=>p[0].length>=7);
+const r0=12,c0=(N-f[0].length)>>1;put(g,f[0],r0,c0,0);ws.push({w:f[0],cl:f[1],r:r0,c:c0,d:0});
+const used=new Set([f[0]]);
+for(let p=0;p<3;p++)for(const [w,cl] of pool){if(used.has(w))continue;const cs=[];
+for(let r=0;r<N;r++)for(let c=0;c<N;c++){const k=g[r][c];if(!k)continue;
+for(let i=0;i<w.length;i++)if(w[i]===k.ch){
+if(k.h&&!k.v){const rr=r-i;if(can(g,w,rr,c,1)>0)cs.push([rr,c,1])}
+if(k.v&&!k.h){const cc=c-i;if(can(g,w,r,cc,0)>0)cs.push([r,cc,0])}}}
+if(cs.length){const [r,c,d]=cs[Math.random()*cs.length|0];put(g,w,r,c,d);ws.push({w,cl,r,c,d});used.add(w)}}
+if(!best||ws.length>best.length)best=ws}
+return best}
+function build(){W=gen();W.sort((a,b)=>a.r-b.r||a.c-b.c);
+L=Array.from({length:N},()=>Array(N).fill(''));U=L.map(r=>r.slice());Nb=L.map(r=>r.slice());
+let n=0;for(const w of W){w.cells=[...w.w].map((ch,i)=>{const r=w.r+w.d*i,c=w.c+(1-w.d)*i;L[r][c]=ch;return[r,c]});
+if(!Nb[w.r][w.c])Nb[w.r][w.c]=++n;w.n=Nb[w.r][w.c]}
+const g=$("g");g.innerHTML="";g.style.gridTemplateColumns=`repeat(${N},var(--s))`;E=[];
+for(let r=0;r<N;r++){E.push([]);for(let c=0;c<N;c++){const d=document.createElement("div");d.className="c";
+if(L[r][c]){d.className+=" f";d.innerHTML=`<i>${Nb[r][c]||''}</i><b></b>`;d.onclick=()=>sel(r,c,1)}
+g.appendChild(d);E[r].push(d)}}
+for(const [id,dd] of [["ac",0],["dn",1]]){const ol=$(id);ol.innerHTML="";
+for(const w of W.filter(x=>x.d===dd)){const li=document.createElement("li");li.innerHTML=`<b>${w.n}.</b>${w.cl} (${w.w.length})`;
+w.li=li;li.onclick=()=>{dir=w.d;sel(w.r,w.c)};ol.appendChild(li)}}
+act=W[0];chk=false;sel(W[0].r,W[0].c,0,1);draw()}
+function sel(r,c,tg,nofocus){const ws=W.filter(w=>w.cells.some(x=>x[0]===r&&x[1]===c));if(!ws.length)return;
+if(tg&&cur.r===r&&cur.c===c&&ws.length>1)dir=1-dir;
+act=ws.find(w=>w.d===dir)||ws[0];dir=act.d;cur={r,c};draw();
+if(!nofocus)$("k").focus({preventScroll:true})}
+function draw(){let ok=0,tot=0;const hl=new Set(act.cells.map(x=>x[0]*N+x[1]));
+for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(!L[r][c])continue;tot++;const e=E[r][c];if(U[r][c]===L[r][c])ok++;
+e.querySelector("b").textContent=U[r][c];
+e.classList.toggle("h",hl.has(r*N+c));e.classList.toggle("s",cur.r===r&&cur.c===c);
+e.classList.toggle("x",chk&&U[r][c]&&U[r][c]!==L[r][c])}
+for(const w of W){w.li.classList.toggle("on",w===act);w.li.classList.toggle("d",w.cells.every(x=>U[x[0]][x[1]]===L[x[0]][x[1]]))}
+$("cur").textContent=`${act.n} ${act.d?'Menurun':'Mendatar'} • ${act.cl} (${act.w.length} huruf)`;
+$("st").textContent=ok===tot?'Selamat, teka-teki selesai! 🎉':`${W.length} soal • ${ok}/${tot} kotak benar`}
+function typ(ch){U[cur.r][cur.c]=ch;const i=act.cells.findIndex(x=>x[0]===cur.r&&x[1]===cur.c);
+if(i<act.cells.length-1){const n=act.cells[i+1];cur={r:n[0],c:n[1]}}draw()}
+function mv(dr,dc){let r=cur.r+dr,c=cur.c+dc;while(r>=0&&c>=0&&r<N&&c<N){if(L[r][c]){dir=dr?1:0;sel(r,c,0);return}r+=dr;c+=dc}}
+const k=$("k");
+k.addEventListener("keydown",e=>{const m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+if(m){e.preventDefault();mv(...m)}
+else if(e.key==="Backspace"){e.preventDefault();if(U[cur.r][cur.c]){U[cur.r][cur.c]="";draw()}else{const i=act.cells.findIndex(x=>x[0]===cur.r&&x[1]===cur.c);if(i>0){const n=act.cells[i-1];cur={r:n[0],c:n[1]};U[cur.r][cur.c]="";draw()}}}
+else if(e.key==="Tab"){e.preventDefault();sel(cur.r,cur.c,1)}
+else if(/^[a-zA-Z]$/.test(e.key)){e.preventDefault();typ(e.key.toUpperCase())}});
+k.addEventListener("input",()=>{const v=k.value.replace(/[^a-zA-Z]/g,"");k.value="";if(v)typ(v.slice(-1).toUpperCase())});
+$("nb").onclick=build;
+$("cb").onclick=()=>{chk=!chk;draw()};
+$("hb").onclick=()=>{U[cur.r][cur.c]=L[cur.r][cur.c];draw()};
+$("rb").onclick=()=>{U=L.map(r=>r.slice());draw()};
+build();
+</script></body></html>

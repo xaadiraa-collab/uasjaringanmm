@@ -1,0 +1,56 @@
+<?php
+require __DIR__ . '/db.php';
+
+$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+if ($id <= 0) {
+    http_response_code(400);
+    exit('ID tidak valid.');
+}
+
+$row = t11_find_item($id, true);
+if (!$row) {
+    http_response_code(404);
+    exit('File tidak ditemukan.');
+}
+
+$mimeMap = [
+    'png'  => 'image/png',
+    'jpg'  => 'image/jpeg',
+    'jpeg' => 'image/jpeg',
+    'gif'  => 'image/gif',
+    'webp' => 'image/webp',
+    'svg'  => 'image/svg+xml',
+    'mp3'  => 'audio/mpeg',
+    'wav'  => 'audio/wav',
+    'ogg'  => 'audio/ogg',
+    'm4a'  => 'audio/mp4',
+    'flac' => 'audio/flac',
+    'mp4'  => 'video/mp4',
+    'webm' => 'video/webm',
+    'mov'  => 'video/quicktime',
+    'mkv'  => 'video/x-matroska',
+    'pdf'  => 'application/pdf',
+];
+
+$ext = strtolower(pathinfo($row['gambar'], PATHINFO_EXTENSION));
+$mime = $mimeMap[$ext] ?? 'application/octet-stream';
+$diskFile = t11_resolve_file_path($row['gambar']);
+
+if ($diskFile !== null) {
+    header('Content-Type: ' . $mime);
+    header('Content-Length: ' . filesize($diskFile));
+    header('Cache-Control: public, max-age=86400');
+    readfile($diskFile);
+    exit;
+}
+
+if (!empty($row['file_data'])) {
+    header('Content-Type: ' . $mime);
+    header('Content-Length: ' . strlen($row['file_data']));
+    header('Cache-Control: public, max-age=86400');
+    echo $row['file_data'];
+    exit;
+}
+
+http_response_code(404);
+exit('File tidak tersedia.');

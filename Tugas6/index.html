@@ -1,0 +1,792 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Royal Chess - Classic Edition</title>
+
+<style>
+:root {
+    --bg: #f8f3e8;
+    --card: #ffffff;
+    --green: #173f35;
+    --green2: #245c4b;
+    --gold: #b88a50;
+    --ivory: #f0e5ce;
+    --dark: #252b27;
+    --text: #24342e;
+    --muted: #7a847c;
+    --line: #e4dac8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    min-height: 100vh;
+}
+
+.navbar {
+    background: var(--green);
+    color: white;
+    padding: 18px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 4px solid var(--gold);
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.logo span {
+    color: #e4bd7b;
+}
+
+.nav-status {
+    font-size: 11px;
+    color: #d9e9dc;
+    letter-spacing: 1px;
+}
+
+.container {
+    max-width: 1050px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.hero {
+    margin-bottom: 28px;
+}
+
+.hero-label {
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.hero h1 {
+    font-family: Georgia, serif;
+    font-size: 38px;
+    margin: 10px 0;
+    color: var(--green);
+}
+
+.hero p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.game-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 22px;
+    align-items: start;
+}
+
+.panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 5px 20px rgba(30,50,40,.05);
+}
+
+.panel-title {
+    font-family: Georgia, serif;
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--green);
+    margin-bottom: 15px;
+}
+
+.bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+select, button {
+    font: inherit;
+    font-size: 12px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--text);
+}
+
+button {
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    background: var(--ivory);
+}
+
+button.p {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+}
+
+button.p:hover {
+    background: var(--green2);
+}
+
+#status {
+    background: #f6f1e6;
+    border-left: 4px solid var(--gold);
+    padding: 13px;
+    border-radius: 7px;
+    margin: 15px 0;
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 45px;
+}
+
+#board {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0,1fr));
+    grid-template-rows: repeat(8, minmax(0,1fr));
+    width: 100%;
+    aspect-ratio: 1;
+    border: 7px solid var(--green);
+    border-radius: 5px;
+    overflow: hidden;
+    box-shadow: 0 8px 22px rgba(23,63,53,.18);
+    user-select: none;
+}
+
+.sq {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    min-width: 0;
+    min-height: 0;
+    font-size: min(8vw, 58px);
+    line-height: 1;
+}
+
+.sq.l {
+    background: #f0e5ce;
+}
+
+.sq.d {
+    background: #668c77;
+}
+
+.sq.sel {
+    box-shadow: inset 0 0 0 4px #e4ad50;
+}
+
+.sq.last::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(240,190,70,.4);
+}
+
+.sq.chk {
+    box-shadow: inset 0 0 0 5px #d8493f;
+}
+
+.sq.hint::after {
+    content: "";
+    position: absolute;
+    width: 25%;
+    height: 25%;
+    border-radius: 50%;
+    background: rgba(23,63,53,.45);
+}
+
+.sq.hint.cap::after {
+    width: 85%;
+    height: 85%;
+    background: none;
+    border: 5px solid rgba(23,63,53,.45);
+}
+
+.pq {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.pw {
+    color: #fff;
+    text-shadow: 0 1px 3px #222, 0 2px 3px #222;
+}
+
+.pb {
+    color: #222b25;
+    text-shadow: 0 1px 2px #fff;
+}
+
+.pw svg {
+    fill: #fff;
+    stroke: #222;
+}
+
+.pb svg {
+    fill: #222b25;
+    stroke: #fff;
+}
+
+.co {
+    position: absolute;
+    font-size: 10px;
+    font-weight: bold;
+    color: #263c31;
+    opacity: .7;
+    pointer-events: none;
+    font-family: Arial, sans-serif;
+}
+
+.co.r {
+    top: 2px;
+    left: 3px;
+}
+
+.co.f {
+    bottom: 2px;
+    right: 3px;
+}
+
+.side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.info-box {
+    background: #f8f5ee;
+    border: 1px solid var(--line);
+    padding: 16px;
+    border-radius: 10px;
+}
+
+.info-box h3 {
+    color: var(--green);
+    font-size: 13px;
+    margin: 0 0 10px;
+}
+
+.info-box p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.gold-line {
+    height: 3px;
+    background: var(--gold);
+    width: 40px;
+    margin-bottom: 12px;
+}
+
+#moves {
+    background: #f8f5ee;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 12px;
+    max-height: 200px;
+    min-height: 70px;
+    overflow: auto;
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+.hint-t {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 12px;
+}
+
+.footer {
+    text-align: center;
+    margin: 35px 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+}
+
+.modal.on {
+    display: flex;
+}
+
+.modal > div {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.modal button {
+    font-size: 35px;
+}
+
+@media(max-width:750px) {
+    .game-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        font-size: 30px;
+    }
+
+    .navbar {
+        padding: 15px 20px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">♛ ROYAL <span>CHESS</span></div>
+    <div class="nav-status">● CLASSIC EDITION</div>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <div class="hero-label">THE ART OF STRATEGY</div>
+        <h1>Royal Chess</h1>
+        <p>
+            Asah kemampuan strategi dan logika melalui permainan catur.
+            Tantang komputer atau bermain bersama teman dalam satu perangkat.
+        </p>
+    </section>
+
+    <section class="game-layout">
+
+        <div class="panel">
+
+            <div class="panel-title">♟ Chess Board</div>
+
+            <div class="bar">
+                <select id="mode" aria-label="Mode">
+                    <option value="w">Kamu Putih, lawan komputer</option>
+                    <option value="b">Kamu Hitam (komputer jalan duluan)</option>
+                    <option value="2">2 pemain</option>
+                </select>
+
+                <select id="lvl" aria-label="Tingkat">
+                    <option value="1">Mudah</option>
+                    <option value="2" selected>Sedang</option>
+                    <option value="3">Sulit</option>
+                </select>
+            </div>
+
+            <div class="bar">
+                <button class="p" id="new">♟ Permainan Baru</button>
+                <button id="undo">↶ Batalkan</button>
+                <button id="flip">⟳ Putar Papan</button>
+            </div>
+
+            <div id="status"></div>
+            <div id="board"></div>
+
+            <div class="hint-t">
+                Petunjuk: Klik bidak, lalu klik petak tujuan.
+            </div>
+
+        </div>
+
+        <aside class="side-panel">
+
+            <div class="panel">
+                <div class="panel-title">♜ Game Information</div>
+
+                <div class="info-box">
+                    <div class="gold-line"></div>
+                    <h3>HOW TO PLAY</h3>
+                    <p>
+                        Pilih bidak yang ingin digerakkan.
+                        Petak yang tersedia akan ditandai.
+                        Klik petak tujuan untuk melakukan langkah.
+                    </p>
+                </div>
+
+                <div class="info-box" style="margin-top:12px">
+                    <div class="gold-line"></div>
+                    <h3>GAME MODE</h3>
+                    <p>
+                        Single Player: Bermain melawan komputer.<br>
+                        Two Players: Bermain bersama teman.
+                    </p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">♛ Move History</div>
+                <div id="moves">Belum ada langkah permainan.</div>
+            </div>
+
+        </aside>
+
+    </section>
+
+    <footer class="footer">
+        ROYAL CHESS — CLASSIC LUXURY EDITION<br>
+        A Strategy Game | Designed for Chess Lovers
+    </footer>
+
+</main>
+
+<div class="modal" id="promo">
+    <div>
+        <span>Promosi menjadi:</span>
+        <span id="pbtns"></span>
+    </div>
+</div>
+
+<script>
+const G={P:'♟',N:'♞',B:'♝',R:'♜',Q:'♛',K:'♚'};
+const V={p:100,n:320,b:330,r:500,q:900,k:0};
+const KN=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+const ORTH=[[1,0],[-1,0],[0,1],[0,-1]];
+const DIA=[[1,1],[1,-1],[-1,1],[-1,-1]];
+const KG=ORTH.concat(DIA);
+
+const isW=p=>p&&p===p.toUpperCase();
+const nm=i=>'abcdefgh'[i&7]+(8-(i>>3));
+
+const PAWN='<svg viewBox="0 0 45 45" width="0.82em" height="0.82em" style="display:block"><path stroke-width="1.6" stroke-linecap="round" d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z"/></svg>';
+
+const glyph=p=>p.toUpperCase()==='P'?PAWN:G[p.toUpperCase()]+'\uFE0E';
+
+function init(){
+    const b=[...'rnbqkbnr'].concat(Array(8).fill('p'),Array(32).fill(''),Array(8).fill('P'),[...'RNBQKBNR']);
+    return{b,turn:'w',castle:{K:1,Q:1,k:1,q:1},ep:-1,half:0};
+}
+
+function attacked(b,sq,byW){
+    const r=sq>>3,c=sq&7;
+    const at=(rr,cc)=>rr>=0&&rr<8&&cc>=0&&cc<8?b[rr*8+cc]:'';
+    const pr=byW?r+1:r-1,P=byW?'P':'p';
+    if(at(pr,c-1)===P||at(pr,c+1)===P)return true;
+    const N=byW?'N':'n',K=byW?'K':'k';
+    for(const[dr,dc]of KN)if(at(r+dr,c+dc)===N)return true;
+    for(const[dr,dc]of KG)if(at(r+dr,c+dc)===K)return true;
+    const R=byW?'R':'r',B=byW?'B':'b',Q=byW?'Q':'q';
+    for(const[dirs,X]of[[ORTH,R],[DIA,B],[KG,Q]])for(const[dr,dc]of dirs){
+        let rr=r+dr,cc=c+dc;
+        while(rr>=0&&rr<8&&cc>=0&&cc<8){
+            const p=b[rr*8+cc];
+            if(p){if(p===Q||p===X)return true;break}
+            rr+=dr;cc+=dc;
+        }
+    }
+    return false;
+}
+
+function pseudo(s){
+    const b=s.b,w=s.turn==='w',out=[];
+    for(let f=0;f<64;f++){
+        const p=b[f];if(!p||isW(p)!==w)continue;
+        const r=f>>3,c=f&7,t=p.toLowerCase();
+        if(t==='p'){
+            const d=w?-1:1,pr=r+d;
+            if(pr<0||pr>7)continue;
+            const push=(to,ep)=>{
+                if(pr===(w?0:7)){
+                    for(const q of'qrbn')out.push({f,t:to,p:q});
+                }else out.push({f,t:to,ep});
+            };
+            if(!b[pr*8+c]){
+                push(pr*8+c);
+                if(r===(w?6:1)&&!b[(r+2*d)*8+c])
+                    out.push({f,t:(r+2*d)*8+c});
+            }
+            for(const dc of[-1,1]){
+                const cc=c+dc;if(cc<0||cc>7)continue;
+                const to=pr*8+cc;
+                if(b[to]&&isW(b[to])!==w)push(to);
+                else if(to===s.ep)push(to,1);
+            }
+        }else if(t==='n'||t==='k'){
+            for(const[dr,dc]of(t==='n'?KN:KG)){
+                const rr=r+dr,cc=c+dc;
+                if(rr<0||rr>7||cc<0||cc>7)continue;
+                const q=b[rr*8+cc];
+                if(!q||isW(q)!==w)out.push({f,t:rr*8+cc});
+            }
+            if(t==='k'&&f===(w?60:4)){
+                const[ks,qs]=w?['K','Q']:['k','q'];
+                const a=i=>attacked(b,i,!w);
+                if(s.castle[ks]&&!b[f+1]&&!b[f+2]&&!a(f)&&!a(f+1)&&!a(f+2))
+                    out.push({f,t:f+2,cs:1});
+                if(s.castle[qs]&&!b[f-1]&&!b[f-2]&&!b[f-3]&&!a(f)&&!a(f-1)&&!a(f-2))
+                    out.push({f,t:f-2,cs:1});
+            }
+        }else{
+            for(const[dr,dc]of(t==='r'?ORTH:t==='b'?DIA:KG)){
+                let rr=r+dr,cc=c+dc;
+                while(rr>=0&&rr<8&&cc>=0&&cc<8){
+                    const q=b[rr*8+cc];
+                    if(!q)out.push({f,t:rr*8+cc});
+                    else{
+                        if(isW(q)!==w)out.push({f,t:rr*8+cc});
+                        break;
+                    }
+                    rr+=dr;cc+=dc;
+                }
+            }
+        }
+    }
+    return out;
+}
+
+function apply(s,m){
+    const b=s.b.slice(),w=s.turn==='w',p=b[m.f],cap=b[m.t];
+    b[m.t]=m.p?(w?m.p.toUpperCase():m.p):p;
+    b[m.f]='';
+    if(m.ep)b[m.t+(w?8:-8)]='';
+    if(m.cs){
+        const[a,z]=m.t===62?[63,61]:m.t===58?[56,59]:m.t===6?[7,5]:[0,3];
+        b[z]=b[a];b[a]='';
+    }
+    const c={...s.castle};
+    if(p==='K'){c.K=0;c.Q=0}
+    if(p==='k'){c.k=0;c.q=0}
+    for(const i of[m.f,m.t]){
+        if(i===63)c.K=0;
+        if(i===56)c.Q=0;
+        if(i===7)c.k=0;
+        if(i===0)c.q=0;
+    }
+    const pawn=p.toLowerCase()==='p';
+    return{
+        b,turn:w?'b':'w',castle:c,
+        ep:pawn&&Math.abs(m.t-m.f)===16?(m.f+m.t)/2:-1,
+        half:(cap||pawn)?0:s.half+1
+    };
+}
+
+function legal(s){
+    const w=s.turn==='w';
+    return pseudo(s).filter(m=>{
+        const n=apply(s,m);
+        return !attacked(n.b,n.b.indexOf(w?'K':'k'),!w);
+    });
+}
+
+function inCheck(s){
+    const w=s.turn==='w';
+    return attacked(s.b,s.b.indexOf(w?'K':'k'),!w);
+}
+
+function evalS(s){
+    let v=0;
+    for(let i=0;i<64;i++){
+        const p=s.b[i];if(!p)continue;
+        const w=isW(p),t=p.toLowerCase(),r=i>>3,c=i&7;
+        const cen=14-Math.abs(2*r-7)-Math.abs(2*c-7);
+        let x=V[t];
+        if(t==='n'||t==='b')x+=cen*3;
+        if(t==='p')x+=cen*1.5+(w?6-r:r-1)*5;
+        v+=w?x:-x;
+    }
+    return v;
+}
+
+function order(s,ms){
+    const sc=m=>(s.b[m.t]?V[s.b[m.t].toLowerCase()]*10-V[s.b[m.f].toLowerCase()]/10:0)+(m.p?500:0);
+    return ms.sort((a,b)=>sc(b)-sc(a));
+}
+
+function nega(s,d,a,b){
+    const ms=legal(s);
+    if(!ms.length)return inCheck(s)?-99999-d:0;
+    if(d===0)return(s.turn==='w'?1:-1)*evalS(s);
+    for(const m of order(s,ms)){
+        const v=-nega(apply(s,m),d-1,-b,-a);
+        if(v>=b)return b;
+        if(v>a)a=v;
+    }
+    return a;
+}
+
+const LV={1:{d:1,n:80},2:{d:2,n:10},3:{d:3,n:3}};
+
+function best(s,L){
+    let bv=-Infinity,bm=null;
+    for(const m of order(s,legal(s))){
+        const v=-nega(apply(s,m),L.d-1,-1e9,1e9)+Math.random()*L.n;
+        if(v>bv){bv=v;bm=m;}
+    }
+    return bm;
+}
+
+let H=[{s:init()}],sel=-1,flipped=false,busy=false,over=false,gen=0,pending=null;
+
+const $=id=>document.getElementById(id);
+const cur=()=>H[H.length-1].s;
+const human=()=>{const v=$('mode').value;return v==='2'?null:v;};
+const humanTurn=()=>{const h=human();return!h||cur().turn===h;};
+
+function render(){
+    const s=cur(),l=legal(s),chk=inCheck(s),w=s.turn==='w';
+    const tg=new Set(l.filter(m=>m.f===sel).map(m=>m.t));
+    const lm=H[H.length-1].m,ksq=chk?s.b.indexOf(w?'K':'k'):-1;
+    let h='';
+
+    for(let k=0;k<64;k++){
+        const i=flipped?63-k:k,r=i>>3,c=i&7,p=s.b[i];
+        let cls='sq '+((r+c)%2?'d':'l');
+        if(i===sel)cls+=' sel';
+        if(lm&&(i===lm.f||i===lm.t))cls+=' last';
+        if(tg.has(i))cls+=(p||(i===s.ep&&s.b[sel]&&s.b[sel].toLowerCase()==='p'))?' hint cap':' hint';
+        if(i===ksq)cls+=' chk';
+        h+='<div class="'+cls+'" data-i="'+i+'">'+
+            (k%8===0?'<span class="co r">'+(8-r)+'</span>':'')+
+            (k>=56?'<span class="co f">'+('abcdefgh'[c])+'</span>':'')+
+            (p?'<span class="pq '+(isW(p)?'pw':'pb')+'">'+glyph(p)+'</span>':'')+
+            '</div>';
+    }
+
+    $('board').innerHTML=h;
+
+    let t;
+    over=true;
+    if(!l.length)t=chk?'Skakmat! '+(w?'Hitam':'Putih')+' menang.':'Remis (pat).';
+    else if(s.half>=100)t='Remis (aturan 50 langkah).';
+    else{
+        over=false;
+        t='Giliran '+(w?'Putih':'Hitam')+(chk?' - Skak!':'')+(busy?' (komputer berpikir...)':'');
+    }
+
+    $('status').textContent=t;
+
+    $('moves').innerHTML=H.length>1
+        ?H.slice(1).map((x,i)=>(i%2===0?'<br>'+(Math.floor(i/2)+1)+'. ':'')+x.san).join(' ')
+        :'Belum ada langkah permainan.';
+}
+
+function doMove(m){
+    const s=cur(),p=s.b[m.f],ns=apply(s,m);
+    let san=m.cs?(m.t>m.f?'0-0':'0-0-0'):(p.toUpperCase()==='P'?'':p.toUpperCase())+nm(m.f)+((s.b[m.t]||m.ep)?'x':'-')+nm(m.t)+(m.p?'='+m.p.toUpperCase():'');
+    const has=legal(ns).length>0,ck=inCheck(ns);
+    san+=!has&&ck?'#':ck?'+':'';
+    H.push({s:ns,m,san});
+    sel=-1;
+    render();
+    maybeAI();
+}
+
+function maybeAI(){
+    if(over||humanTurn())return;
+    busy=true;
+    render();
+    const g=gen;
+    setTimeout(()=>{
+        if(g!==gen)return;
+        const m=best(cur(),LV[$('lvl').value]);
+        busy=false;
+        if(m)doMove(m);
+    },60);
+}
+
+function click(i){
+    if(over||busy||!humanTurn())return;
+    const s=cur(),mv=legal(s).filter(m=>m.f===sel&&m.t===i);
+    if(mv.length){
+        if(mv[0].p){
+            pending=mv;
+            const w=s.turn==='w';
+            $('pbtns').innerHTML=['q','r','b','n'].map(q=>'<button data-q="'+q+'" aria-label="'+q+'">'+glyph(w?q.toUpperCase():q)+'</button>').join('');
+            $('promo').classList.add('on');
+            return;
+        }
+        doMove(mv[0]);
+        return;
+    }
+    const p=s.b[i];
+    sel=(p&&isW(p)===(s.turn==='w'))?i:-1;
+    render();
+}
+
+function newGame(){
+    H=[{s:init()}];
+    sel=-1;
+    gen++;
+    busy=false;
+    flipped=$('mode').value==='b';
+    render();
+    maybeAI();
+}
+
+$('board').onclick=e=>{
+    const q=e.target.closest('.sq');
+    if(q)click(+q.dataset.i);
+};
+
+$('pbtns').onclick=e=>{
+    const b=e.target.closest('button');
+    if(!b||!pending)return;
+    const m=pending.find(x=>x.p===b.dataset.q);
+    pending=null;
+    $('promo').classList.remove('on');
+    doMove(m);
+};
+
+$('new').onclick=newGame;
+$('mode').onchange=newGame;
+$('lvl').onchange=newGame;
+
+$('flip').onclick=()=>{
+    flipped=!flipped;
+    render();
+};
+
+$('undo').onclick=()=>{
+    if(H.length<2)return;
+    H.pop();
+    if(human()&&H.length>1&&!humanTurn())H.pop();
+    gen++;
+    busy=false;
+    sel=-1;
+    render();
+    maybeAI();
+};
+
+render();
+</script>
+
+</body>
+</html>
